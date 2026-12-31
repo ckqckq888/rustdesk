@@ -25,6 +25,7 @@ import '../../models/shortcut_model.dart';
 import '../../utils/image.dart';
 import '../widgets/dialog.dart';
 import '../widgets/custom_scale_widget.dart';
+import '../widgets/custom_keys_overlay.dart';
 
 final initText = '1' * 1024;
 
@@ -732,6 +733,11 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
           FloatingMouse(
             ffi: gFFI,
           ),
+        Positioned.fill(
+          child: CustomKeysOverlay(
+            inputModel: inputModel,
+          ),
+        ),
       ]);
 
   Widget getBodyForMobile() {
