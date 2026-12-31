@@ -711,8 +711,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
 
   bool get showCursorPaint =>
       !gFFI.ffiModel.isPeerAndroid &&
-      !gFFI.canvasModel.cursorEmbedded &&
-      !gFFI.inputModel.relativeMouseMode.value;
+      !gFFI.canvasModel.cursorEmbedded;
 
   // The key bar sits above the canvas, outside its gesture region: a touch on the bar must not
   // also reach the canvas recognizers, which would send it to the remote as a mouse event.
@@ -728,16 +727,16 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                   (_showEdit || chatKeyboardRequested),
               showGestureHelp: _showGestureHelp);
         }),
-        if (showCursorPaint) CursorPaint(widget.id),
-        if (gFFI.ffiModel.touchMode)
-          FloatingMouse(
-            ffi: gFFI,
-          ),
         Positioned.fill(
           child: CustomKeysOverlay(
             inputModel: inputModel,
           ),
         ),
+        if (showCursorPaint) CursorPaint(widget.id),
+        if (gFFI.ffiModel.touchMode)
+          FloatingMouse(
+            ffi: gFFI,
+          ),
       ]);
 
   Widget getBodyForMobile() {
