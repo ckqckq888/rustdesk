@@ -618,17 +618,17 @@ class _CustomKeysOverlayState extends State<CustomKeysOverlay> {
         behavior: HitTestBehavior.opaque,
         onPointerDown: (e) {
           final wasEmpty = _pointerButtons.isEmpty;
-          _pointerButtons[e.pointerId] = mode;
-          _pointerPos[e.pointerId] = e.localPosition;
+          _pointerButtons[e.pointer] = mode;
+          _pointerPos[e.pointer] = e.localPosition;
           if (wasEmpty) {
             widget.inputModel.tapDown(
                 mode == 'right' ? MouseButtons.right : MouseButtons.left);
           }
         },
         onPointerMove: (e) {
-          final last = _pointerPos[e.pointerId];
+          final last = _pointerPos[e.pointer];
           if (last == null) return;
-          _pointerPos[e.pointerId] = e.localPosition;
+          _pointerPos[e.pointer] = e.localPosition;
           _ensureRelativeMouse();
           unawaited(widget.inputModel.sendMobileRelativeMouseMove(
             (e.localPosition.dx - last.dx) * _sensitivity,
@@ -636,8 +636,8 @@ class _CustomKeysOverlayState extends State<CustomKeysOverlay> {
           ));
         },
         onPointerUp: (e) {
-          final btn = _pointerButtons.remove(e.pointerId);
-          _pointerPos.remove(e.pointerId);
+          final btn = _pointerButtons.remove(e.pointer);
+          _pointerPos.remove(e.pointer);
           if (_pointerButtons.isEmpty && btn != null) {
             widget.inputModel.tapUp(btn == 'right'
                 ? MouseButtons.right
@@ -645,8 +645,8 @@ class _CustomKeysOverlayState extends State<CustomKeysOverlay> {
           }
         },
         onPointerCancel: (e) {
-          final btn = _pointerButtons.remove(e.pointerId);
-          _pointerPos.remove(e.pointerId);
+          final btn = _pointerButtons.remove(e.pointer);
+          _pointerPos.remove(e.pointer);
           if (_pointerButtons.isEmpty && btn != null) {
             widget.inputModel.tapUp(btn == 'right'
                 ? MouseButtons.right
