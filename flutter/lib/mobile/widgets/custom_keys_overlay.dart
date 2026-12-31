@@ -158,7 +158,7 @@ class _CustomKeysOverlayState extends State<CustomKeysOverlay> {
       } else if (p == 'MOUSE_RIGHT') {
         im.tapDown(MouseButtons.right);
       } else if (p == 'MOUSE_MIDDLE') {
-        im.tapDown(MouseButtons.middle);
+        im.tapDown(MouseButtons.wheel);
       } else {
         if (p == 'VK_SHIFT') {
           im.shift = true;
@@ -182,7 +182,7 @@ class _CustomKeysOverlayState extends State<CustomKeysOverlay> {
       } else if (p == 'MOUSE_RIGHT') {
         im.tapUp(MouseButtons.right);
       } else if (p == 'MOUSE_MIDDLE') {
-        im.tapUp(MouseButtons.middle);
+        im.tapUp(MouseButtons.wheel);
       } else {
         im.inputKey(p, down: false, press: false);
         if (p == 'VK_SHIFT') {
