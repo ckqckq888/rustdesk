@@ -131,8 +131,6 @@ class _CustomKeysOverlayState extends State<CustomKeysOverlay> {
   Timer? _slotLongPressTimer;
   Offset _joyKnob = Offset.zero;
   Offset? _joyLast;
-  Offset? _virtualCursor;
-  Size _screenSize = Size.zero;
 
   @override
   void initState() {
@@ -286,14 +284,6 @@ class _CustomKeysOverlayState extends State<CustomKeysOverlay> {
     }
   }
 
-  void _moveVirtualCursor(double dx, double dy) {
-    if (_screenSize == Size.zero) return;
-    final cur = _virtualCursor ?? Offset(_screenSize.width / 2, _screenSize.height / 2);
-    final x = _clampD(cur.dx + dx, 0.0, _screenSize.width - 24.0);
-    final y = _clampD(cur.dy + dy, 0.0, _screenSize.height - 28.0);
-    _virtualCursor = Offset(x, y);
-  }
-
   void _joyUpdate(Offset local, double radius) {
     final center = Offset(radius, radius);
     var d = local - center;
@@ -305,7 +295,6 @@ class _CustomKeysOverlayState extends State<CustomKeysOverlay> {
     final dy = (local.dy - last.dy) * _sensitivity;
     _joyLast = local;
     _ensureRelativeMouse();
-    _moveVirtualCursor(dx, dy);
     unawaited(widget.inputModel.sendMobileRelativeMouseMove(dx, dy));
     if (mounted) {
       setState(() {
@@ -621,21 +610,6 @@ class _CustomKeysOverlayState extends State<CustomKeysOverlay> {
     );
   }
 
-  Widget _buildVirtualCursor() {
-    final cur = _virtualCursor ??
-        Offset(_screenSize.width / 2, _screenSize.height / 2);
-    return Positioned(
-      left: cur.dx,
-      top: cur.dy,
-      child: IgnorePointer(
-        child: CustomPaint(
-          size: const Size(24, 28),
-          painter: const _MouseArrowPainter(),
-        ),
-      ),
-    );
-  }
-
   Widget _buildScreenCatcher() {
     final mode = _mouseButton;
     if (mode == null) return const SizedBox.shrink();
@@ -655,12 +629,11 @@ class _CustomKeysOverlayState extends State<CustomKeysOverlay> {
           final last = _pointerPos[e.pointer];
           if (last == null) return;
           _pointerPos[e.pointer] = e.localPosition;
-          final dx = (e.localPosition.dx - last.dx) * _sensitivity;
-          final dy = (e.localPosition.dy - last.dy) * _sensitivity;
           _ensureRelativeMouse();
-          _moveVirtualCursor(dx, dy);
-          unawaited(widget.inputModel.sendMobileRelativeMouseMove(dx, dy));
-          if (mounted) setState(() {});
+          unawaited(widget.inputModel.sendMobileRelativeMouseMove(
+            (e.localPosition.dx - last.dx) * _sensitivity,
+            (e.localPosition.dy - last.dy) * _sensitivity,
+          ));
         },
         onPointerUp: (e) {
           final btn = _pointerButtons.remove(e.pointer);
@@ -865,7 +838,6 @@ class _CustomKeysOverlayState extends State<CustomKeysOverlay> {
         final w = constraints.maxWidth;
         final h = constraints.maxHeight;
         if (w <= 0 || h <= 0) return const SizedBox.shrink();
-        _screenSize = Size(w, h);
         final base = w < h ? w : h;
         final unit = (base * 0.145).clamp(48.0, 68.0).toDouble();
         final bottomAbove = unit + 18.0;
@@ -880,48 +852,9 @@ class _CustomKeysOverlayState extends State<CustomKeysOverlay> {
         if (_editing) {
           children.add(_buildEditBar());
         }
-        children.add(_buildVirtualCursor());
         children.add(_buildToggle());
         return Stack(children: children);
       },
     );
   }
-}
-
-class _MouseArrowPainter extends CustomPainter {
-  const _MouseArrowPainter();
-
-  static Path _arrowPath() {
-    return Path()
-      ..moveTo(1, 1)
-      ..lineTo(1, 22)
-      ..lineTo(6.5, 17)
-      ..lineTo(10.5, 25)
-      ..lineTo(13.5, 23.5)
-      ..lineTo(9.5, 15.5)
-      ..lineTo(17, 15.5)
-      ..close();
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = _arrowPath();
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = Colors.black
-        ..style = PaintingStyle.fill,
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _MouseArrowPainter oldDelegate) => false;
 }
